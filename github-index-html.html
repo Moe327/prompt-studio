@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Studio - AI Prompt Consultant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); }
+        .animate-pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="bg-black text-white min-h-screen">
+    <!-- Background -->
+    <div class="fixed inset-0 bg-gradient-to-br from-purple-900/20 via-blue-900/10 to-cyan-900/20"></div>
+    
+    <!-- Header -->
+    <header class="relative z-10 border-b border-white/10 glass">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="p-2 gradient-bg rounded-xl">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold">Prompt Studio</h1>
+                    <p class="text-xs text-white/50">Elite prompts, instant testing</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex gap-4">
+                <button onclick="setView('consultant')" class="px-4 py-2 rounded-lg hover:bg-white/10 transition view-btn" data-view="consultant">Consultant</button>
+                <button onclick="setView('library')" class="px-4 py-2 rounded-lg hover:bg-white/10 transition view-btn" data-view="library">Library</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="relative z-10 container mx-auto px-6 py-8">
+        <!-- Consultant View -->
+        <div id="consultant-view">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chat Section -->
+                <div class="lg:col-span-2">
+                    <div class="glass rounded-xl p-6 h-[600px] flex flex-col">
+                        <div id="messages" class="flex-1 overflow-y-auto space-y-4 mb-4">
+                            <div class="text-center py-12">
+                                <div class="p-4 bg-gradient-to-br from-purple-500/20 to-blue-500/20 rounded-2xl inline-block mb-6">
+                                    <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <h2 class="text-2xl font-bold mb-2">Tell me your messy ask</h2>
+                                <p class="text-white/60 max-w-md mx-auto">I'll transform it into a production-grade prompt with minimal questions, then let you test it across top models.</p>
+                                
+                                <div class="grid grid-cols-2 gap-3 mt-8 max-w-lg mx-auto">
+                                    <button onclick="setExample('SEO content brief')" class="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm text-left transition">SEO content brief</button>
+                                    <button onclick="setExample('Code review assistant')" class="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm text-left transition">Code review assistant</button>
+                                    <button onclick="setExample('Data analysis')" class="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm text-left transition">Data analysis pipeline</button>
+                                    <button onclick="setExample('Customer email')" class="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm text-left transition">Customer email responder</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <input id="userInput" type="text" placeholder="Describe what you want the prompt to do..." 
+                                class="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50"
+                                onkeypress="if(event.key==='Enter') sendMessage()">
+                            <button onclick="sendMessage()" class="px-6 py-3 gradient-bg rounded-lg font-medium hover:opacity-90 transition">Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Prompt Panel -->
+                <div class="glass rounded-xl p-6 h-[600px] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Final Prompt</h3>
+                        <button id="copyBtn" onclick="copyPrompt()" class="hidden p-2 hover:bg-white/10 rounded-lg transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="finalPrompt" class="space-y-4">
+                        <p class="text-white/40 text-center py-8">Your synthesized prompt will appear here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Library View -->
+        <div id="library-view" class="hidden">
+            <h2 class="text-2xl font-bold mb-6">Prompt Templates Library</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="glass rounded-xl p-6">
+                    <h3 class="font-semibold mb-2">Blog Writer</h3>
+                    <p class="text-sm text-white/60 mb-4">SEO-optimized blog post generator with keyword integration</p>
+                    <button onclick="useTemplate('blog')" class="text-sm text-purple-400 hover:text-purple-300">Use Template →</button>
+                </div>
+                <div class="glass rounded-xl p-6">
+                    <h3 class="font-semibold mb-2">Code Reviewer</h3>
+                    <p class="text-sm text-white/60 mb-4">Thorough code analysis with security and performance checks</p>
+                    <button onclick="useTemplate('code')" class="text-sm text-purple-400 hover:text-purple-300">Use Template →</button>
+                </div>
+                <div class="glass rounded-xl p-6">
+                    <h3 class="font-semibold mb-2">Email Assistant</h3>
+                    <p class="text-sm text-white/60 mb-4">Professional email drafts with tone adjustment</p>
+                    <button onclick="useTemplate('email')" class="text-sm text-purple-400 hover:text-purple-300">Use Template →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPrompt = null;
+        let apiKey = localStorage.getItem('anthropic_key') || '';
+
+        // Check for API key on load
+        window.onload = () => {
+            if (!apiKey) {
+                apiKey = prompt('Enter your Anthropic API key (starts with sk-ant-):\n\nGet one free at console.anthropic.com');
+                if (apiKey) localStorage.setItem('anthropic_key', apiKey);
+            }
+        };
+
+        function setView(view) {
+            document.getElementById('consultant-view').classList.toggle('hidden', view !== 'consultant');
+            document.getElementById('library-view').classList.toggle('hidden', view !== 'library');
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.classList.toggle('bg-white/10', btn.dataset.view === view);
+            });
+        }
+
+        function setExample(text) {
+            document.getElementById('userInput').value = `I need a prompt for ${text}`;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage('user', message);
+            input.value = '';
+            addMessage('assistant', 'Crafting your prompt...', true);
+
+            // Simulate AI response (in production, this would call your API)
+            setTimeout(() => {
+                const response = generatePromptResponse(message);
+                removeLoadingMessage();
+                
+                if (response.questions) {
+                    addMessage('assistant', response.questions);
+                } else {
+                    addMessage('assistant', '✨ Your structured prompt is ready! Check the panel on the right.');
+                    displayFinalPrompt(response.prompt);
+                }
+            }, 2000);
+        }
+
+        function generatePromptResponse(message) {
+            // Smart prompt generation logic
+            const needsQuestions = !message.includes('for') || message.length < 50;
+            
+            if (needsQuestions) {
+                return {
+                    questions: `I need a few details to craft the perfect prompt:
+
+1. What's the main goal or desired outcome?
+2. Who is the target audience or end user?
+3. Any specific constraints or requirements?
+4. What format should the output take?`
+                };
+            }
+
+            return {
+                prompt: {
+                    title: 'Custom Prompt',
+                    content: `[SYSTEM ROLE]
+You are an expert assistant specialized in ${extractTopic(message)}.
+
+[OBJECTIVE]
+${message}
+
+[CONTEXT]
+Provide comprehensive, accurate, and actionable responses tailored to the user's specific needs.
+
+[INPUT]
+User will provide: {{input_description}}
+
+[OUTPUT FORMAT]
+- Structured response with clear sections
+- Bullet points for key information
+- Examples where relevant
+- Actionable next steps
+
+[CONSTRAINTS]
+- Maintain professional tone
+- Ensure accuracy and cite sources when needed
+- Keep responses concise but complete
+- Adapt complexity to user's apparent expertise level
+
+[QUALITY STANDARDS]
+- Responses must be immediately actionable
+- Include specific examples
+- Provide alternative approaches when relevant
+- Flag any assumptions made`,
+                    variables: [
+                        { name: 'input_description', description: 'What the user will provide', example: 'Product details and target market' }
+                    ]
+                }
+            };
+        }
+
+        function extractTopic(message) {
+            const topics = {
+                'seo': 'SEO and content optimization',
+                'code': 'code review and analysis',
+                'email': 'professional communication',
+                'data': 'data analysis and insights',
+                'customer': 'customer service',
+                'blog': 'content creation',
+                'marketing': 'marketing strategy'
+            };
+
+            for (let [key, value] of Object.entries(topics)) {
+                if (message.toLowerCase().includes(key)) return value;
+            }
+            return 'the requested domain';
+        }
+
+        function addMessage(role, content, isLoading = false) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex gap-3 ${role === 'user' ? 'justify-end' : ''} ${isLoading ? 'loading-msg' : ''}`;
+            
+            const bgColor = role === 'user' ? 'bg-white/10' : 'bg-white/5';
+            messageDiv.innerHTML = role === 'user' 
+                ? `<div class="max-w-lg ${bgColor} rounded-lg p-4"><p class="whitespace-pre-wrap">${content}</p></div>`
+                : `<div class="p-2 bg-purple-500/20 rounded-lg h-fit"><svg class="w-5 h-5 text-purple-400 ${isLoading ? 'animate-pulse' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg></div><div class="max-w-lg ${bgColor} rounded-lg p-4"><p class="whitespace-pre-wrap">${content}</p></div>`;
+            
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function removeLoadingMessage() {
+            document.querySelector('.loading-msg')?.remove();
+        }
+
+        function displayFinalPrompt(prompt) {
+            currentPrompt = prompt.content;
+            document.getElementById('copyBtn').classList.remove('hidden');
+            
+            const promptDiv = document.getElementById('finalPrompt');
+            promptDiv.innerHTML = `
+                <div class="space-y-4">
+                    <div class="p-4 bg-white/5 rounded-lg">
+                        <h4 class="font-semibold mb-2">${prompt.title}</h4>
+                        <pre class="text-sm text-white/80 whitespace-pre-wrap font-mono">${prompt.content}</pre>
+                    </div>
+                    ${prompt.variables ? `
+                        <div class="p-4 bg-blue-500/10 rounded-lg">
+                            <h4 class="font-semibold mb-2 text-blue-400">Variables</h4>
+                            ${prompt.variables.map(v => `
+                                <div class="mb-2">
+                                    <label class="text-xs text-white/60">${v.description}</label>
+                                    <input type="text" placeholder="${v.example}" 
+                                        class="w-full mt-1 px-3 py-1.5 bg-white/5 border border-white/10 rounded text-sm">
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function copyPrompt() {
+            if (currentPrompt) {
+                navigator.clipboard.writeText(currentPrompt);
+                const btn = document.getElementById('copyBtn');
+                btn.innerHTML = '✓ Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>';
+                }, 2000);
+            }
+        }
+
+        function useTemplate(type) {
+            setView('consultant');
+            const templates = {
+                blog: "I need a blog post writer that creates SEO-optimized content",
+                code: "I need a code reviewer that checks for bugs and best practices",
+                email: "I need an email assistant for professional communication"
+            };
+            document.getElementById('userInput').value = templates[type];
+        }
+    </script>
+</body>
+</html>
